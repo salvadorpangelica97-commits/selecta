@@ -11,7 +11,7 @@ Está pensado para quienes quieren mostrar su trabajo fotográfico y estar prese
 ## Qué hace
 
 - **Editor:** sugiere un estilo de color para cada foto, muestra el antes y el después, y exporta o deja los ajustes listos para Lightroom.
-- **Archivos:** recorre tus carpetas y marca qué fotos ya usaste. Lee JPG, PNG, WebP y RAW (ARW, NEF, DNG y CR2).
+- **Archivos:** recorre tus carpetas y marca qué fotos ya usaste. Lee JPG, PNG, WebP y RAW (ARW, NEF, DNG, CR2, CR3, RAF, ORF, RW2 y otros). Junta las ráfagas y elige la foto más nítida de cada una.
 - **Página:** pestañas, orden, portadas y vista previa. Arma una carpeta que se puede subir gratis a cualquier servicio de páginas.
 
 En Android y iPhone se arma la misma página desde el teléfono.
@@ -35,6 +35,12 @@ python -m pip install -r requirements.txt
 python programa/selecta.py
 python pruebas/prueba.py
 ```
+
+## Programas libres que usa
+
+- [rawpy](https://github.com/letmaik/rawpy) (MIT) con [LibRaw](https://www.libraw.org) (LGPL 2.1 o CDDL 1.0), para revelar RAW.
+- [imagehash](https://github.com/JohannesBuchner/imagehash) (BSD), para reconocer fotos parecidas.
+- [Pillow](https://github.com/python-pillow/Pillow) y [NumPy](https://github.com/numpy/numpy), para trabajar con las imágenes.
 
 ## Licencia
 

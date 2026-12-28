@@ -6,7 +6,7 @@ import armar_web as A
 import lugar
 from PIL import Image, ImageOps
 
-FOTO, RAW = (".jpg", ".jpeg", ".png", ".webp"), (".arw", ".nef", ".dng", ".cr2")
+FOTO, RAW = (".jpg", ".jpeg", ".png", ".webp"), (".arw", ".nef", ".dng", ".cr2", ".cr3", ".raf", ".orf", ".rw2", ".pef", ".srw", ".nrw")
 MINIS = A.AQUI / "cache_miniaturas"
 HUELLAS = A.AQUI / "cache_huellas.json"
 EDICION = A.AQUI / "cache_edicion.json"
@@ -38,7 +38,7 @@ def edicion(p):
     return "si" if EDITORES.search(programa) else "no" if camara else ""
 
 
-def recordar(archivo, rutas, calcular):
+def recordar(archivo, rutas, calcular, guardar_todo=False):
     """Calcula algo de cada foto una sola vez, mientras el archivo no cambie."""
     try:
         cache = A.json.loads(archivo.read_text(encoding="utf-8"))
@@ -50,7 +50,7 @@ def recordar(archivo, rutas, calcular):
         with ThreadPoolExecutor(8) as ex:
             for p, h in zip(faltan, ex.map(calcular, faltan)):
                 cache[clave[p]] = h
-        A.escribir(archivo, {k: cache[k] for k in clave.values()})
+        A.escribir(archivo, cache if guardar_todo else {k: cache[k] for k in clave.values()})
     return {p: cache[clave[p]] for p in rutas}
 
 
@@ -351,7 +351,8 @@ def vista_raw(p, lado):
 
 def abrir(p, lado):
     if p.suffix.lower() in RAW:
-        return vista_raw(p, lado)
+        import revelado
+        return revelado.crudo().abrir(p, lado, vista_raw)
     with Image.open(p) as im:
         im.draft("RGB", (lado * 2, lado * 2))
         return ImageOps.exif_transpose(im).convert("RGB")

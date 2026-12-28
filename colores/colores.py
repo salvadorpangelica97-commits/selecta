@@ -88,7 +88,7 @@ def chica(im, lado):
 def recibir(que, nombre, cuerpo):
     ext = Path(nombre).suffix.lower()
     if ext not in TIPOS:
-        raise ValueError("Ese archivo no es una foto que pueda abrir. Usá JPG, PNG, WebP, TIFF o RAW (NEF, ARW, DNG, CR2).")
+        raise ValueError("Ese archivo no es una foto que pueda abrir. Usá JPG, PNG, WebP, TIFF o RAW (NEF, ARW, DNG, CR2, CR3, RAF, ORF, RW2 y otros).")
     p = TMP / f"{que}-{time.time_ns()}{ext}"
     p.write_bytes(cuerpo)
     try:

@@ -24,6 +24,14 @@ PUERTO_COLORES = int(os.environ.get("COLORES_PUERTO") or 8794)   # el programa s
 _abre = threading.Lock()
 
 
+def crudo():
+    """Lo que revela los RAW, compartido con Copiar colores."""
+    if "crudo" not in sys.modules and str(COLORES) not in sys.path:
+        sys.path.append(str(COLORES))
+    import crudo as c
+    return c
+
+
 def colores():
     """Copiar colores, funcionando adentro del programa. Se carga recién cuando hace falta."""
     with _abre:

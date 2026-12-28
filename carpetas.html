@@ -217,6 +217,7 @@ dialog input{display:block;width:100%;border:1px solid #8a8a8a;border-radius:4px
     <option value="editada">Todas las editadas</option><option value="sin">RAW sin editar</option></select>
   <label><input type="checkbox" id="adentro">Incluir subcarpetas</label>
   <select class="b" id="orden" aria-label="Ordenar"><option value="n">Ordenar por nombre</option><option value="f">Más nuevas primero</option><option value="e">Por lugar en la página</option></select>
+  <button class="b" id="rafagas" title="Junta las fotos casi iguales sacadas seguidas y elige la más nítida de cada grupo">Elegir la mejor de cada ráfaga</button>
   <button class="b" id="vista"></button>
 </div>
 <nav id="arbol" aria-label="Carpetas"><div id="a-pagina"></div><div id="a-archivos"></div><div class="tira h" id="t-arr" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Alto de Mi página" title="Arrastrá para cambiar el tamaño. Doble clic para volver al original"></div></nav>
@@ -242,7 +243,7 @@ dialog input{display:block;width:100%;border:1px solid #8a8a8a;border-radius:4px
   <div id="y-pie"><label>Carpeta<input id="y-nombre" maxlength="60" autocomplete="off"></label><span id="y-dice" role="status"></span><button class="b" id="y-listas" title="Usa la vista previa como resultado final"></button><button class="b si" id="y-si"></button></div>
   <div id="y-vacio" hidden></div><div id="y-mano-caja" hidden></div>
 </section>
-<input type="file" id="y-archivo" accept="image/*,.arw,.nef,.dng,.cr2" hidden>
+<input type="file" id="y-archivo" accept="image/*,.arw,.nef,.dng,.cr2,.cr3,.raf,.orf,.rw2,.pef,.srw,.nrw" hidden>
 <dialog id="d-listo" aria-labelledby="t-listo"><h2 id="t-listo"></h2>
   <p id="l-estilo" hidden>Los ajustes ya están puestos: al importarlas aparecen editadas y podés mover cualquier control. Si alguna sale en gris, destildá No importar supuestos duplicados.</p>
   <p>En Lightroom, importá <b id="l-carpeta"></b>. Al terminar, exportá los JPG en <b>EXPORTADAS</b>, que está adentro, sin cambiarles el nombre. Después volvé acá y tocá Subir editadas, arriba a la derecha.</p>
@@ -264,7 +265,7 @@ const LUGAR={si:'A la vista',album:'Solo en el álbum',no:'Sin mostrar'},EDIT={s
 let cambio=true,A=[],porR=new Map(),W=null,porI=new Map(),dirs=new Map(),lugar={},abiertas=new Set(['']),sel=new Set(),ancla=null,lista=[],puestas=0,ocupado=false;
 let ajustes={vista:'iconos',orden:'n',mostrar:'',adentro:false};try{Object.assign(ajustes,JSON.parse(localStorage.getItem('explorador')||'{}'),{mostrar:''})}catch(e){}
 let marcadas=new Set();try{marcadas=new Set(JSON.parse(localStorage.getItem('marcadas')||'[]'))}catch(e){}
-let E=[],lotes=[],sello='',anclaTic=null;
+let E=[],lotes=[],sello='',anclaTic=null,enRafaga=new Map();
 const anotar=()=>{try{localStorage.setItem('explorador',JSON.stringify(ajustes))}catch(e){}};
 const avisar=(t,mal)=>marco.avisar(t,mal);
 async function pedir(u,d){let r;try{r=await fetch(u,d&&{method:'POST',body:JSON.stringify(d)})}catch(e){throw Error('El programa se cerró. Volvé a abrir Selecta.')}const j=await r.json();if(!r.ok)throw Error(j.error);return j}
@@ -292,6 +293,16 @@ function contarDir(r){const d=dirs.get(r),c={falta:0,esta:0,jpg:0,raw:0,muestra:
   for(const a of d.f){a.raw?c.raw++:c.jpg++;if(esta(a))c.esta++;else if(falta(a))c.falta++;if(!c.muestra)c.muestra=a}
   for(const s of d.sub){const x=contarDir(s);for(const k of ['falta','esta','jpg','raw'])c[k]+=x[k];c.muestra=c.muestra||x.muestra}
   return d.c=c}
+// Ráfagas: elige la más nítida de cada una. No mueve ni borra nada
+async function rafagas(){
+  const s=lista.filter(a=>a.dir===undefined&&a.r);if(!s.length)return avisar('Entrá a una carpeta con fotos, o tildá Incluir subcarpetas.',true);
+  if(s.length>3000)return avisar('Son más de 3.000 fotos. Elegí una carpeta más chica.',true);
+  const b=$('rafagas');b.disabled=true;avisar('Comparando '+cuantas(s.length)+'…');
+  try{const d=await pedir('/api/rafagas',{rutas:s.map(a=>a.r)});enRafaga=new Map();sel.clear();
+    d.rafagas.forEach((g,n)=>{for(const r of g.fotos)enRafaga.set(r,{n:n+1,m:r===g.mejor});sel.add(g.mejor)});
+    dibujarLista();document.querySelector('.x[aria-selected=true]')?.scrollIntoView({block:'nearest'});
+    avisar(d.rafagas.length?cuantas(d.rafagas.length,'ráfaga','ráfagas')+': quedó elegida la más nítida de cada una. Las demás siguen en su lugar.':'Acá no hay ráfagas.')}
+  catch(e){avisar('No se pudo comparar. '+e.message,true)}b.disabled=false}
 const PERSONAL=/documentos personales|whatsapp/i;
 const falta=a=>!a.raw&&!a.edi&&!a.w&&!a.copia&&a.ed==='si'&&!PERSONAL.test(a.r)&&!fuera(a.r),esta=a=>!!a.w&&a.w.e!=='no';
 const fuera=r=>W.descartadas.some(d=>r===d||r.startsWith(d+'/'));
@@ -366,7 +377,7 @@ function ficha(a){
     x=el('tr',{className:'x'},el('td',{},el('div',{},tic||'',im,el('span',{textContent:n}))),el('td',{},el('span',{className:'e '+c,textContent:dir?resumenDir(a.dir):t})),el('td',{textContent:dir?'':sitio(a)}),el('td',{textContent:dir?'':(a.raw?'RAW, ':'')+(a.ed===''?'No dice':EDIT[a.ed].toLowerCase())}),el('td',{textContent:fe}),el('td',{textContent:ta}))}
   else{x=el('div',{className:'x'},tic||'',im,el('b',{textContent:n}));
     if(dir)x.append(el('p',{textContent:resumenDir(a.dir)}));
-    else{x.append(el('p',{className:'e '+c,textContent:t}));if(a.w)x.append(el('p',{textContent:sitio(a)}));x.append(el('p',{textContent:(a.raw?'RAW, ':'')+(a.raw?EDIT[a.ed].toLowerCase():EDIT[a.ed])}))}}
+    else{const g=enRafaga.get(a.r);if(g)x.append(el('p',{className:g.m?'e si':'',textContent:'Ráfaga '+g.n+(g.m?': la más nítida':'')}));x.append(el('p',{className:'e '+c,textContent:t}));if(a.w)x.append(el('p',{textContent:sitio(a)}));x.append(el('p',{textContent:(a.raw?'RAW, ':'')+(a.raw?EDIT[a.ed].toLowerCase():EDIT[a.ed])}))}}
   x.dataset.id=id(a);x.title=a.r||n;x.tabIndex=-1;x.setAttribute('role','option');x.setAttribute('aria-selected',sel.has(x.dataset.id));x.draggable=!dir&&(!!a.w||!a.raw);return x;
 }
 function marcar(){document.querySelectorAll('.x').forEach(x=>x.setAttribute('aria-selected',sel.has(x.dataset.id)));dibujarLado()}
@@ -656,6 +667,7 @@ $('ir-atras').onclick=()=>history.back();$('ir-adelante').onclick=()=>history.fo
 $('ir-arriba').onclick=()=>ir('c/'+(lugar.c?padre(lugar.c):''));
 for(const k of ['mostrar','orden'])$(k).onchange=ev=>{ajustes[k]=ev.target.value;anotar();dibujar();Z.scrollTop=0};
 $('adentro').onchange=ev=>{ajustes.adentro=ev.target.checked;anotar();dibujar();Z.scrollTop=0};
+$('rafagas').onclick=rafagas;
 $('vista').onclick=()=>{ajustes.vista=ajustes.vista==='iconos'?'lista':'iconos';anotar();dibujar()};
 let tb=null;$('buscar').oninput=()=>{clearTimeout(tb);tb=setTimeout(()=>{dibujarLista();Z.scrollTop=0},180)};
 addEventListener('hashchange',()=>{if(!W)return;sel.clear();ancla=null;puestas=0;$('buscar').value='';$('menu').hidden=true;cambio=true;avisar('');llegar()});

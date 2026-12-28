@@ -37,11 +37,13 @@ jobs:
         run: |
           python pruebas/prueba.py dist/Selecta.app/Contents/MacOS/Selecta
           mkdir caja && cp -R dist/Selecta.app caja/ && ln -s /Applications caja/Applications
-          hdiutil create -volname Selecta -srcfolder caja -ov -format UDZO ${{ matrix.archivo }}
+          # a veces la máquina de Mac responde "Resource busy": se reintenta
+          for i in 1 2 3 4 5; do hdiutil create -volname Selecta -srcfolder caja -ov -format UDZO ${{ matrix.archivo }} && exit 0; sleep 10; done; exit 1
       - uses: actions/upload-artifact@v4
         with: { name: "${{ matrix.archivo }}", path: "${{ matrix.archivo }}", if-no-files-found: error }
   publicar:
-    if: github.ref_type == 'tag'
+    # a veces GitHub no tiene máquinas libres para Mac Apple: eso no frena lo demás
+    if: always() && github.ref_type == 'tag'
     needs: armar
     runs-on: ubuntu-latest
     permissions:
@@ -50,7 +52,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { merge-multiple: true }
       - run: |
+          test -f Selecta-Windows.exe && test -f Selecta-Mac-Intel.dmg
+          nota="Instaladores para Windows y Mac. En huellas.txt está el SHA-256 de cada archivo."
+          # la de Intel también anda en las Mac con chip Apple, a través de Rosetta
+          if [ ! -f Selecta-Mac-Apple.dmg ]; then cp Selecta-Mac-Intel.dmg Selecta-Mac-Apple.dmg; nota="$nota En esta versión, el de chip Apple es el de Intel, que macOS abre con Rosetta."; fi
           sha256sum Selecta-* > huellas.txt
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Selecta $GITHUB_REF_NAME" --notes "Instaladores para Windows y Mac. En huellas.txt está el SHA-256 de cada archivo." Selecta-* huellas.txt
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber Selecta-* huellas.txt
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --notes "$nota"; exit 0
+          fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Selecta $GITHUB_REF_NAME" --notes "$nota" Selecta-* huellas.txt
         env:
           GH_TOKEN: ${{ github.token }}

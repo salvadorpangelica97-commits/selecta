@@ -1,2 +1,5 @@
 numpy==2.5.5
 pillow==12.3.0
+rawpy==0.28.0; sys_platform != "darwin" or platform_machine != "x86_64"
+rawpy==0.25.1; sys_platform == "darwin" and platform_machine == "x86_64"
+imagehash==5.0.3

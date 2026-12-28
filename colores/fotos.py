@@ -5,11 +5,12 @@ import re
 import struct
 from pathlib import Path
 
+import crudo
 import numpy as np
 from PIL import Image, ImageOps
 import lugar
 
-RAW = (".arw", ".nef", ".dng", ".cr2")
+RAW = crudo.EXT
 GIROS = {2: [0], 3: [3], 4: [1], 5: [5], 6: [4], 7: [6], 8: [2]}  # orientación EXIF -> Image.transpose
 IMAGENES = lugar.IMAGENES
 OMITIR = ("lightroom", "screenshots", "capturas de pantalla")
@@ -79,7 +80,7 @@ def vista_raw(p, lado):
 def abrir(p, lado=20000):
     p = Path(p)
     if p.suffix.lower() in RAW:
-        return vista_raw(p, lado)
+        return crudo.abrir(p, lado, vista_raw)
     with Image.open(p) as im:
         if lado < 5000:
             im.draft("RGB", (lado * 2, lado * 2))

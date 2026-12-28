@@ -180,6 +180,10 @@ class H(BaseHTTPRequestHandler):
                     p = carpetas().ruta_segura(q["r"][0], carpetas().FOTO + carpetas().RAW)
                     return self.enviar({"id": revelado().guardar_referencia(p.name, p.read_bytes())})
                 return self.enviar({"id": revelado().guardar_referencia(q["nombre"][0], cuerpo)})
+            if ruta == "/api/rafagas":
+                carpetas()
+                import rafagas
+                return self.enviar(rafagas.buscar(json.loads(cuerpo)["rutas"]))
             if ruta == "/api/estilos":
                 return self.enviar(revelado().para(json.loads(cuerpo)["rutas"][:40]))
             if ruta == "/api/editar/subir":
