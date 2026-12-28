@@ -13,7 +13,7 @@ jobs:
       matrix:
         include:
           - { maquina: windows-latest, archivo: Selecta-Windows.exe }
-          - { maquina: macos-latest, archivo: Selecta-Mac-Apple.dmg }
+          - { maquina: macos-15, archivo: Selecta-Mac-Apple.dmg }
           - { maquina: macos-15-intel, archivo: Selecta-Mac-Intel.dmg }
     runs-on: ${{ matrix.maquina }}
     steps:

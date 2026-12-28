@@ -1,3 +1,5 @@
+<img src="movil/icono-192.png" width="96" alt="">
+
 # Selecta
 
 Programa gratis para organizar tus fotos y presentarlas en una página propia, en el orden y con el formato que quieras.
