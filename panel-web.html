@@ -104,7 +104,8 @@ dialog{margin:auto;border:0;border-radius:6px;padding:22px;background:var(--pape
 dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog h2{font-size:18px;margin-bottom:14px}
 dialog label{display:block;font-weight:500;margin-bottom:14px}
-dialog input{display:block;width:100%;border:1px solid #8a8a8a;padding:10px 12px;margin-top:5px;font-weight:400}
+dialog input,dialog textarea{display:block;width:100%;border:1px solid #8a8a8a;padding:10px 12px;margin-top:5px;font-weight:400}
+dialog textarea{font:inherit;font-weight:400;color:inherit;background:none;resize:vertical}
 dialog .fila{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 #ver{width:100vw;height:100vh;max-width:none;max-height:none;padding:0;background:var(--papel)}
 #ver img{width:100%;height:100%;object-fit:contain;padding:24px 72px 72px}
@@ -156,6 +157,7 @@ main{padding:0 16px 200px}
   <strong id="cuantas" role="status"></strong>
   <button class="b" id="b-ver">Ver grande</button>
   <button class="b" id="b-portada">Usar de portada</button>
+  <button class="b" id="b-pie">Pie de foto</button>
   <button class="b" id="b-primera">Poner primero</button>
   <button class="b" data-a="si">Mostrar</button>
   <button class="b" data-a="album">Solo en el álbum</button>
@@ -170,6 +172,11 @@ main{padding:0 16px 200px}
   <p id="n-mal" role="alert" style="color:var(--rojo)"></p>
   <div class="fila"><button class="b" type="button" data-cerrar>Cancelar</button><button class="b si" value="ok">Crear</button></div>
 </form></dialog>
+<dialog id="d-pie" aria-labelledby="t-pie"><form method="dialog">
+  <h2 id="t-pie">Pie de foto</h2>
+  <label>Se lee en la página al abrir la foto<textarea id="pie-texto" maxlength="300" rows="4"></textarea></label>
+  <div class="fila"><button class="b" type="button" id="pie-sin" style="margin-right:auto">Poner “Sin editar”</button><button class="b" type="button" data-cerrar>Cancelar</button><button class="b si" value="ok">Guardar</button></div>
+</form></dialog>
 <dialog id="d-datos" aria-labelledby="t-datos"><form method="dialog">
   <h2 id="t-datos">Nombre y presentación</h2>
   <label>Tu nombre<input id="d-nombre" maxlength="60" required></label>
@@ -181,6 +188,7 @@ main{padding:0 16px 200px}
   <h2 id="t-lista">Tu página está lista</h2>
   <p id="l-dice" style="margin-bottom:12px"></p>
   <ol style="padding-left:20px;margin-bottom:18px;display:grid;gap:6px"><li>Abrí la carpeta de tu página.</li><li>Entrá a Cloudflare Drop y arrastrá la carpeta entera. Te da un link.</li><li>Tocá Claim y creá una cuenta gratis: así la página queda. Sin cuenta, se borra en una hora.</li></ol>
+  <p id="l-tope" style="margin-bottom:18px;color:var(--gris)">Cloudflare permite hasta 490 fotos por página.</p>
   <div class="fila" style="flex-wrap:wrap"><button class="b" type="button" data-cerrar>Cerrar</button><a class="b" href="https://cloudflare.com/drop" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">Abrir Cloudflare Drop</a><button class="b si" type="button" id="l-carpeta">Abrir la carpeta</button></div>
 </dialog>
 <dialog id="d-enc" aria-labelledby="t-enc">
@@ -227,6 +235,7 @@ function paquete(){
     ocultas:ids('no'),album:ids('album'),inicio:M.inicio,datos:M.datos,movidas,
     orden_fotos:Object.fromEntries(M.trabajos.map(t=>[t.k,de(t.k).map(f=>f.i)])),
     encuadres:Object.fromEntries(M.trabajos.filter(t=>t.enc).map(t=>[t.k,t.enc])),
+    ...(conPies?{pies:Object.fromEntries(M.fotos.filter(f=>f.pie).map(f=>[f.i,f.pie]))}:{}),
     nuevos:M.trabajos.filter(t=>!de(t.k).length).map(t=>t.k),apagados:M.trabajos.filter(t=>t.off).map(t=>t.k)});
 }
 let cadena=Promise.resolve(true),REV='';
@@ -294,7 +303,7 @@ function cuadro(f,n,t){
 }
 function dibujarBarra(){
   const s=M.fotos.filter(f=>elegidas.has(f.i));$('barra').hidden=!s.length;if(!s.length)return;
-  $('cuantas').textContent=fotos(s.length);$('b-ver').hidden=$('b-portada').hidden=s.length>1;
+  $('cuantas').textContent=fotos(s.length);$('b-ver').hidden=$('b-portada').hidden=s.length>1;$('b-pie').hidden=s.length>1||!conPies;if(s.length===1)$('b-pie').textContent=s[0].pie?'Cambiar pie de foto':'Pie de foto';
   document.querySelectorAll('[data-a]').forEach(b=>b.hidden=s.every(f=>f.e===b.dataset.a));
   $('b-pasar').replaceChildren(new Option('Pasar a otro trabajo…',''),...M.trabajos.filter(t=>t.k!==abierto).map(t=>new Option(t.n,t.k)));
 }
@@ -348,6 +357,10 @@ $('cuerpo').addEventListener('click',ev=>{
 $('cuerpo').addEventListener('dblclick',ev=>{const b=ev.target.closest('.f');if(b)grande(b.dataset.i)});
 $('b-cancelar').onclick=()=>{elegidas.clear();dibujar()};
 $('b-ver').onclick=()=>grande([...elegidas][0]);
+let conPie=null;
+$('b-pie').onclick=()=>{conPie=[...elegidas][0];$('pie-texto').value=M.fotos.find(f=>f.i===conPie).pie||'';$('d-pie').showModal()};
+$('pie-sin').onclick=()=>{$('pie-texto').value='Sin editar, tal como salió de la cámara.';$('pie-texto').focus()};
+$('d-pie').querySelector('form').onsubmit=()=>{const f=M.fotos.find(x=>x.i===conPie),v=$('pie-texto').value.trim().replace(/\s+/g,' ');if(v)f.pie=v;else delete f.pie;cambio()};
 $('b-portada').onclick=()=>{const f=M.fotos.find(x=>elegidas.has(x.i));f.e='si';T().portada=f.i;elegidas.clear();cambio();dibujar()};
 $('b-primera').onclick=()=>mover(new Set(elegidas),{primero:true});
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>mover(new Set(elegidas),{e:b.dataset.a}));
@@ -462,7 +475,7 @@ document.addEventListener('drop',ev=>{
 /* Teclado */
 document.addEventListener('keydown',ev=>{
   if($('ver').open){if(ev.key==='ArrowLeft')pasar(-1);if(ev.key==='ArrowRight')pasar(1);return}
-  if(document.querySelector('dialog[open]')||ev.target.closest?.('input,select'))return;
+  if(document.querySelector('dialog[open]')||ev.target.closest?.('input,select,textarea'))return;
   if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches?.('.f,.t')){ev.preventDefault();ev.target.click()}
   else if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'){ev.preventDefault();deshacer()}
   else if(ev.key==='Escape'&&elegidas.size){elegidas.clear();dibujar()}
@@ -476,13 +489,13 @@ $('verweb').onclick=async()=>{
   catch(e){avisar('No se pudo armar la web. '+e.message,true)}
   b.disabled=false;b.textContent='Ver mi web';
 };
-let pausada=false,conEncuadre=false;
+let pausada=false,conEncuadre=false,conPies=false;
 function pintarPausa(){$('enpausa').hidden=!pausada;marco.refrescar()}
 async function publicar(){
   if(cargando||publicando)return;publicando=true;marco.refrescar();if(!(await guardar())){publicando=false;return marco.refrescar()}
   $('verweb').disabled=true;avisar('Armando tu página…');
   try{const r=await fetch('/api/web/publicar',{method:'POST'}),d=await r.json();if(!r.ok)throw Error(d.error);
-    REV=await verRev();$('l-dice').textContent=fotos(d.fotos)+', con tu orden y tus portadas.';$('d-lista').showModal();avisar('')}
+    REV=await verRev();$('l-dice').textContent=fotos(d.fotos)+', con tu orden y tus portadas.';$('l-tope').textContent=d.fotos>490?'Tu página tiene '+d.fotos+' fotos y Cloudflare permite hasta 490. Dejá '+(d.fotos-490)+' sin mostrar y volvé a tocar Publicar.':'Cloudflare permite hasta 490 fotos por página.';$('l-tope').style.color=d.fotos>490?'var(--rojo)':'';$('d-lista').showModal();avisar('')}
   catch(e){avisar('No se pudo armar. '+e.message,true)}
   publicando=$('verweb').disabled=false;pintarPausa();
 }
@@ -490,8 +503,8 @@ addEventListener('pagehide',()=>{if(espera&&M&&!problema()){clearTimeout(espera)
 setInterval(()=>fetch('/api/ping').catch(()=>avisar('El programa se cerró. Volvé a abrir Selecta.',true)),20000);
 
 const cargar=()=>fetch('/api/web',{cache:'no-store'}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error);return d}).then(d=>{
-  M={trabajos:d.trabajos,inicio:d.inicio,datos:d.datos,fotos:d.fotos.map(f=>({i:f.i,src:f.src,k:f.k,k0:f.k,e:f.oculta?'no':f.album?'album':'si'}))};
-  conEncuadre=d.trabajos.every(t=>'enc' in t);for(const t of M.trabajos)if(!t.enc)delete t.enc;
+  M={trabajos:d.trabajos,inicio:d.inicio,datos:d.datos,fotos:d.fotos.map(f=>({i:f.i,src:f.src,k:f.k,k0:f.k,e:f.oculta?'no':f.album?'album':'si',...(f.pie?{pie:f.pie}:{})}))};
+  conPies=d.fotos.every(f=>'pie' in f);conEncuadre=d.trabajos.every(t=>'enc' in t);for(const t of M.trabajos)if(!t.enc)delete t.enc;
   REV=d.rev||'';if(!M.trabajos.some(t=>t.k===abierto))abierto=M.trabajos[0]?.k;guardado=JSON.stringify(M);pausada=d.pausada;pasos=[];elegidas.clear();pintarPausa();dibujar();
 }).catch(e=>{$('resumen').textContent='No se pudieron cargar tus fotos.';avisar(e.message,true)});
 cargar();

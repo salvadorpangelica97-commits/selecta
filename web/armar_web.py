@@ -111,10 +111,13 @@ def exportar(origen, i, rehacer=0):
             tmp.replace(sal)
 
 
+SIN_EDITAR = "Sin editar, tal como salió de la cámara."
+
+
 def leer_config():
     cfg = json.loads(CONFIG.read_text(encoding="utf-8")) if CONFIG.exists() else {}
     for k, v in (("nombre", "Tu nombre"), ("bio", "Fotografía"), ("usuario", ""), ("url", ""), ("trabajos", []), ("orden", []), ("nombres", {}), ("portadas", {}), ("ocultas", []), ("inicio", ""), ("asignadas", {}), ("album", []), ("extras", []),
-                 ("orden_fotos", {}), ("nuevos", []), ("apagados", []), ("descartadas", []), ("encuadres", {}), ("sin_girar", []), ("reemplazos", {}), ("pausada", False)):
+                 ("orden_fotos", {}), ("nuevos", []), ("apagados", []), ("descartadas", []), ("encuadres", {}), ("sin_girar", []), ("reemplazos", {}), ("pies", {}), ("pausada", False)):
         cfg.setdefault(k, v)
     return cfg
 
@@ -168,6 +171,9 @@ def catalogar():
         if f["i"] in CFG["sin_girar"]:
             f["src"] = "grande/" + f["i"]
         f["album"] = f["i"] in album
+        f["pie"] = CFG["pies"].get(f["i"], "")
+        if f["i"] in CFG["reemplazos"]:  # ya va una versión editada
+            f["pie"] = f["pie"].replace(SIN_EDITAR, "").replace("Sin editar.", "").strip()
     # el orden elegido en el panel, trabajo por trabajo
     for k, ids in CFG["orden_fotos"].items():
         lugar = {i: n for n, i in enumerate(ids)}
@@ -259,7 +265,7 @@ def para_panel(fotos=None):
     return {"trabajos": trabajos, "inicio": CFG["inicio"], "pausada": CFG["pausada"],
             "datos": {c: CFG[c] for c in ("nombre", "bio", "usuario")},
             "fotos": [{"i": f["i"], "src": f["src"], "k": f["k"], "oculta": f["i"] in ocultas,
-                       "album": f["album"]} for f in fotos]}
+                       "album": f["album"], "pie": f["pie"]} for f in fotos]}
 
 
 def encuadre(e):
@@ -279,6 +285,8 @@ def guardar_panel(d):
         cfg["album"] = [str(i) for i in d["album"]]
     if "orden_fotos" in d:
         cfg["orden_fotos"] = {str(k): [str(i) for i in v] for k, v in d["orden_fotos"].items()}
+    if "pies" in d:
+        cfg["pies"] = {str(i): " ".join(str(v).split())[:300] for i, v in d["pies"].items() if str(v).strip()}
     if "encuadres" in d:
         cfg["encuadres"] = {str(k): encuadre(e) for k, e in d["encuadres"].items()}
     for c in ("nuevos", "apagados"):
@@ -351,7 +359,7 @@ def main():
         i = f["i"]
         with Image.open(SITIO / "g" / f"{i}.webp") as g, Image.open(SITIO / "m" / f"{i}.webp") as m:
             datos.append({"i": i, "t": claves.index(f["k"]), "p": round(g.width / g.height, 4), "g": g.width, "m": m.width,
-                          **({"a": 1} if f["album"] else {})})
+                          **({"a": 1} if f["album"] else {}), **({"c": f["pie"]} if f["pie"] else {})})
     escribir(AQUI / "medidas.json", {d["i"]: [d["p"], d["g"], d["m"]] for d in datos})
     t = (lugar.RECURSOS / "web" / "plantilla.html").read_text(encoding="utf-8")
     if not CFG["usuario"]:  # sin Instagram, sin link

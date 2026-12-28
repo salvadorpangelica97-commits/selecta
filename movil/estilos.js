@@ -42,7 +42,7 @@ $('f-est').onclick = async () => {
   $('tira').replaceChildren(...['', ...sugerir(base)].map(id => { const b = document.createElement('button'), s = EST.estilos.find(x => x.id === id), c = document.createElement('canvas'), q = revelar(chica, 184, id, f.w), n = Math.min(q.width, q.height); c.width = c.height = 184; c.getContext('2d').drawImage(q, (q.width - n) / 2, (q.height - n) / 2, n, n, 0, 0, 184, 184); b.dataset.e = id; b.append(c, s ? s.n : 'Sin estilo'); b.onclick = () => { ahora = id; probar(); }; return b; }));
   $('tira').scrollLeft = 0; probar();
 };
-function probar() { const s = EST.estilos.find(x => x.id === ahora); $('e-img').src = revelar(base, 900, ahora, lista().w).toDataURL('image/jpeg', .88); $('e-de').textContent = s ? s.de : 'Como salió de la cámara'; $('e-lr').disabled = !s; [...$('tira').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.e === ahora)); }
+function probar() { const s = EST.estilos.find(x => x.id === ahora); $('e-img').src = revelar(base, 900, ahora, lista().w).toDataURL('image/jpeg', .88); $('e-de').textContent = s ? s.de : 'Como salió de la cámara'; [...$('tira').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.e === ahora)); }
 function cerrarEstilo() { $('estilar').hidden = true; document.body.style.overflow = ''; $('tira').replaceChildren(); $('e-img').removeAttribute('src'); base = null; }
 $('e-no').onclick = cerrarEstilo;
 $('e-si').onclick = async () => {
@@ -52,11 +52,26 @@ $('e-si').onclick = async () => {
     await pedir('fotos', 'readwrite', s => s.put(d, sel)); } catch (e) { return avisar('No se pudo guardar el estilo. Puede que falte espacio.'); }
   for (const c of 'gm') { URL.revokeObjectURL(urls[c + sel]); delete urls[c + sel]; } f.e = ahora; cerrarEstilo(); await guardar(); pintar();
 };
-/* A Lightroom: el estilo va como ajuste preestablecido, que es lo que Lightroom importa en el celular */
+/* A Lightroom. Un JPG viaja en una copia con el estilo adentro y se abre ya editado. Un RAW, o desde el navegador, usa el archivo de ajustes. */
+const paraFoto = x => x.replace(/ crs:(PresetType|Cluster|UUID|SupportsAmount)="[^"]*"/g, '').replace(/\s*<crs:Name>[\s\S]*?<\/crs:Name>/, '');
 $('e-lr').onclick = () => {
-  const s = EST.estilos.find(x => x.id === ahora), f = lista(), n = 'Selecta ' + s.n + '.xmp', abre = !!(APP && APP.tieneLightroom());
+  const s = EST.estilos.find(x => x.id === ahora), f = lista(), abre = !!(APP && APP.tieneLightroom());
+  const falla = () => avisar('No se pudo abrir Lightroom.');
+  if (!s && !(abre && f.r)) return avisar('Primero elegí un estilo.');
+  const ir = () => {
+    if (!s) { if (!APP.abrirLightroom(f.r)) falla(); return; }
+    const x = abre && f.r ? APP.mandarConEstilo(f.r, 'Selecta ' + s.n + ' ' + f.r + '.jpg', paraFoto(s.x)) : 'tipo';
+    if (x === 'si') return avisar('En Lightroom se abre una copia con el estilo puesto. Queda en tus fotos, carpeta Selecta. La original no cambia.');
+    if (x === 'no') return falla();
+    aMano(s, f, abre);
+  };
+  if (!abre || localStorage.lrAviso) return ir();
+  $('lr-ya').onclick = () => { localStorage.lrAviso = 1; $('d-ses').close(); ir(); }; $('d-ses').showModal();
+};
+function aMano(s, f, abre) {
+  const n = 'Selecta ' + s.n + '.xmp';
   if (APP) { if (!APP.guardarEstilo(n, s.x)) return avisar('No se pudo guardar el archivo.'); } else { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([s.x], { type: 'application/octet-stream' })); a.href = u; a.download = n; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
   $('lr-p').textContent = 'El estilo se guardó en ' + (APP ? 'Descargas, carpeta Selecta.' : 'Descargas.') + (APP && !abre ? ' Lightroom no está instalado en este teléfono.' : ''); $('lr-n').textContent = n;
   $('lr-1').textContent = abre && f.r ? 'Tocá Abrir Lightroom: la foto original se agrega sola.' : 'Abrí la foto original en Lightroom.';
   $('lr-si').hidden = !abre; $('lr-si').onclick = () => { if (!APP.abrirLightroom(f.r || '')) avisar('No se pudo abrir Lightroom.'); }; $('d-lr').showModal();
-};
+}

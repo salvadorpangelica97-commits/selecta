@@ -55,7 +55,7 @@ dialog ol{padding-left:20px;display:grid;gap:8px;margin-bottom:16px}dialog a{col
 #explorar .abajo{padding-bottom:calc(10px + var(--b));border:0;border-top:1px solid var(--raya)}#explorar .abajo button{flex:1}
 #estilar{position:fixed;inset:0;z-index:6;background:var(--papel);display:flex;flex-direction:column}
 #estilar>div:first-child{flex:1;min-height:0;padding:calc(12px + env(safe-area-inset-top)) 12px 8px}#e-img{width:100%;height:100%;object-fit:contain}
-#e-de{padding:0 16px 8px;color:var(--gris)}#tira{display:flex;gap:8px;overflow-x:auto;padding:0 12px 12px;flex-shrink:0}
+#e-de{padding:0 16px 8px;color:var(--gris)}#tira{display:flex;align-items:flex-start;gap:8px;overflow-x:auto;padding:0 12px 12px;flex-shrink:0}
 #tira button{border:0;border-radius:0;padding:0;width:92px;flex-shrink:0;font-size:14px;line-height:1.25;color:var(--gris);text-align:left}#tira canvas{display:block;width:92px;height:92px;margin-bottom:5px}#tira [aria-pressed=true]{color:var(--tinta);font-weight:600}#tira [aria-pressed=true] canvas{outline:3px solid var(--tinta);outline-offset:-3px}
 </style>
 </head>
@@ -86,6 +86,7 @@ dialog ol{padding-left:20px;display:grid;gap:8px;margin-bottom:16px}dialog a{col
 
 <dialog id="d-listo" aria-labelledby="t3"><h2 id="t3">Tu página está lista</h2><p id="donde" style="margin-bottom:12px"></p>
 <ol><li>Entrá a <a href="https://cloudflare.com/drop" target="_blank" rel="noopener">Cloudflare Drop</a> y elegí ese archivo. Te da un link.</li><li>Tocá Claim y creá una cuenta gratis: así la página queda. Sin cuenta, se borra en una hora.</li></ol>
+<p id="tope" style="margin-bottom:12px">Cloudflare permite hasta 490 fotos por página.</p>
 <button class="si" data-x style="width:100%">Cerrar</button></dialog>
 <div id="explorar" hidden><div class="barra"><nav id="migas" aria-label="Carpetas"></nav><button id="x-no">Cerrar</button></div>
 <div class="barra"><select id="x-orden" aria-label="Ordenar"><option value="f">Más nuevas</option><option value="v">Más viejas</option><option value="n">Por nombre</option></select><select id="x-tipo" aria-label="Mostrar"><option value="">Todas las fotos</option><option value="raw">Solo RAW</option><option value="no">Sin usar todavía</option></select><button id="x-todas">Marcar todas</button></div>
@@ -93,8 +94,10 @@ dialog ol{padding-left:20px;display:grid;gap:8px;margin-bottom:16px}dialog a{col
 <div class="barra abajo"><button id="x-otros">Otros archivos</button><button class="si" id="x-si" disabled>Agregar</button></div></div>
 <div id="estilar" hidden role="dialog" aria-label="Estilo"><div><img id="e-img" alt=""></div><p id="e-de"></p><div id="tira"></div>
 <div class="barra" style="padding-bottom:calc(10px + var(--b))"><button id="e-no" style="flex:1">Cancelar</button><button id="e-lr" style="flex:1">Lightroom</button><button class="si" id="e-si" style="flex:1">Usar</button></div></div>
+<dialog id="d-ses" aria-labelledby="t5"><h2 id="t5">Antes de seguir</h2><p style="margin-bottom:12px">Lightroom tiene que tener tu sesión iniciada. Si se queda en negro, cerralo, abrilo desde su ícono, iniciá sesión y volvé a probar.</p>
+<div class="g"><button data-x>Cancelar</button><button class="si" id="lr-ya">Seguir</button></div></dialog>
 <dialog id="d-lr" aria-labelledby="t4"><h2 id="t4">Seguir en Lightroom</h2><p id="lr-p" style="margin-bottom:12px"></p>
-<ol><li id="lr-1"></li><li>En Editar, abrí Ajustes preestablecidos, tocá los tres puntos y elegí Importar.</li><li>Elegí el archivo <b id="lr-n"></b>. Queda guardado en Lightroom para usarlo cuando quieras.</li></ol>
+<ol><li id="lr-1"></li><li>Abrí Ajustes preestablecidos y buscá la opción Importar. Su lugar cambia según la versión de Lightroom.</li><li>Elegí el archivo <b id="lr-n"></b>. Queda guardado en Lightroom para usarlo cuando quieras.</li></ol>
 <div class="g"><button data-x>Cerrar</button><button class="si" id="lr-si">Abrir Lightroom</button></div></dialog>
 <div id="vista" hidden><button id="volver">Volver a Selecta</button><iframe title="Cómo queda tu página"></iframe></div>
 <script src="selecta.js"></script>

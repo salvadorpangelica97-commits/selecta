@@ -16,8 +16,13 @@ import android.provider.MediaStore;
 import android.util.Base64;
 import android.util.Size;
 import android.webkit.*;
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONArray;
@@ -155,6 +160,31 @@ public class Principal extends Activity {
             } catch (Exception e) { return false; }
         }
 
+        /** Guarda en Imágenes/Selecta una copia del JPG con el estilo adentro y se la pasa a Lightroom. El original no se toca. "si", "no" o "tipo" (no es JPG). */
+        @JavascriptInterface public String mandarConEstilo(String foto, String nombre, String x) {
+            Uri d = null;
+            try {
+                try (InputStream e = new BufferedInputStream(getContentResolver().openInputStream(id("/" + foto)), 65536)) {
+                    if (e.read() != 0xFF || e.read() != 0xD8) return "tipo";
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, nombre);
+                    v.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
+                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Selecta/");
+                    v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                    d = getContentResolver().insert(MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
+                    try (OutputStream o = new BufferedOutputStream(getContentResolver().openOutputStream(d), 65536)) { ponerEstilo(new DataInputStream(e), o, x); }
+                }
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                getContentResolver().update(d, v, null, null);
+                startActivity(new Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, d).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION).setPackage(LIGHTROOM));
+                return "si";
+            } catch (Exception e) {
+                try { if (d != null) getContentResolver().delete(d, null, null); } catch (Exception f) { }
+                return "no";
+            }
+        }
+
         @JavascriptInterface public void empezar(String nombre) {
             try {
                 cancelar();
@@ -191,6 +221,40 @@ public class Principal extends Activity {
             sale = null;
             destino = null;
         }
+    }
+
+    /** Copia un JPG (ya leído su comienzo) con otro bloque de ajustes. La imagen no se vuelve a comprimir. */
+    static void ponerEstilo(DataInputStream e, OutputStream o, String x) throws IOException {
+        byte[] ns = "http://ns.adobe.com/xap/1.0/\0".getBytes(StandardCharsets.ISO_8859_1);
+        byte[] c = ("<?xpacket begin=\"\uFEFF\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>\n" + x + "\n<?xpacket end=\"w\"?>").getBytes(StandardCharsets.UTF_8);
+        int largo = ns.length + c.length + 2;
+        if (largo > 65535) throw new IOException("estilo muy largo");
+        o.write(0xFF); o.write(0xD8);
+        boolean puesto = false;
+        while (true) {
+            if (e.readUnsignedByte() != 0xFF) throw new IOException("JPG dañado");
+            int m = e.readUnsignedByte();
+            while (m == 0xFF) m = e.readUnsignedByte();
+            byte[] s = null;
+            if (m != 0xDA) { s = new byte[e.readUnsignedShort() - 2]; e.readFully(s); }
+            boolean antes = m == 0xE0 || m == 0xE1 && empieza(s, "Exif");
+            if (!puesto && !antes) {
+                o.write(0xFF); o.write(0xE1); o.write(largo >> 8); o.write(largo & 255); o.write(ns); o.write(c);
+                puesto = true;
+            }
+            if (m == 0xDA) break;
+            if (m == 0xE1 && (empieza(s, "http://ns.adobe.com/xap/1.0/") || empieza(s, "http://ns.adobe.com/xmp/extension/"))) continue;
+            o.write(0xFF); o.write(m); o.write((s.length + 2) >> 8); o.write((s.length + 2) & 255); o.write(s);
+        }
+        o.write(0xFF); o.write(0xDA);
+        byte[] b = new byte[65536];
+        for (int n; (n = e.read(b)) > 0; ) o.write(b, 0, n);
+    }
+
+    static boolean empieza(byte[] s, String p) {
+        if (s.length < p.length()) return false;
+        for (int i = 0; i < p.length(); i++) if (s[i] != p.charAt(i)) return false;
+        return true;
     }
 
     @Override public void onBackPressed() { web.evaluateJavascript("window.atras?atras():0", r -> { if (!"1".equals(r)) moveTaskToBack(true); }); }

@@ -149,6 +149,7 @@ async function preparar() {
     if (APP) { APP.empezar(nombre); for (let p = 0; p < z.size; p += 768000) if (!APP.parte(await base64(z.slice(p, p + 768000)))) throw Error('No se pudo guardar. Puede que falte espacio en el celular.');
       const queda = APP.terminar(); if (!queda) throw Error('No se pudo guardar el archivo.'); $('donde').textContent = 'Quedó en Descargas, con el nombre ' + queda + '.'; }
     else { const a = document.createElement('a'), u = URL.createObjectURL(z); a.href = u; a.download = nombre; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); $('donde').textContent = 'Se descargó el archivo ' + nombre + '.'; }
+    const n = usadas().length; $('tope').textContent = n > 490 ? 'Tu página tiene ' + n + ' fotos y Cloudflare permite hasta 490. Quitá ' + (n - 490) + ' y tocá Preparar página.' : 'Cloudflare permite hasta 490 fotos por página.';
     avisar(''); $('d-listo').showModal();
   } catch (e) { avisar(e.message || 'No se pudo armar la página.'); }
   ocupado = false; $('listo').disabled = false;
