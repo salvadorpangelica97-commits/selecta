@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>__NOMBRE__ | Fotografía</title>
+<meta name="description" content="__BIO__">
+<meta name="theme-color" content="#161616">
+<meta property="og:title" content="__NOMBRE__ | Fotografía">
+<meta property="og:description" content="__BIO__">
+<meta property="og:type" content="website">
+<meta property="og:image" content="__URL__/portada.jpg">
+<link rel="icon" href="perfil.jpg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;900&family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--papel:#161616;--tinta:#f2f1ee;--gris:#a6a6a3;--hueco:#242424;--cartel:"Big Shoulders Display","Arial Narrow",sans-serif;--m:max(clamp(16px,2.6vw,40px),env(safe-area-inset-left),env(safe-area-inset-right))}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font:400 16px/1.4 "Schibsted Grotesk",Arial,sans-serif;background:var(--papel);color:var(--tinta);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+a{color:inherit;text-underline-offset:5px}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+
+/* Cartel */
+.cartel{position:relative;height:100vh;height:100svh;min-height:440px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:22px var(--m) 26px;overflow:hidden;isolation:isolate;background:#161616;color:#fff}
+.cartel>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;z-index:-2;opacity:0;transition:opacity .5s}
+.cartel>img.si{opacity:1}
+.cartel::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.44);z-index:-1}
+.alto{display:flex;justify-content:space-between;gap:20px;font:500 clamp(20px,1.9vw,28px)/1.1 var(--cartel)}
+.alto h1{font:inherit;font-weight:900}
+.alto a{align-self:flex-start;padding:4px 0}
+#nombres{flex:1;min-height:0;display:flex;flex-wrap:wrap;align-content:flex-end;column-gap:.34em;font:900 60px/.93 var(--cartel);text-transform:uppercase}
+#nombres button{white-space:nowrap;line-height:inherit;text-transform:inherit}
+#nombres button{opacity:.5;transition:opacity .4s}
+#nombres button.ahora{opacity:1}
+
+/* Galería */
+#galeria{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;padding:26px 16px 26px var(--m);display:flex;flex-direction:column;overflow:auto;scrollbar-width:none}
+#volver{font:900 30px/.95 var(--cartel);margin-bottom:clamp(14px,4vh,34px)}
+#menu{display:flex;flex-direction:column;align-items:flex-start}
+#menu button{padding:clamp(2px,.7vh,6px) 0;color:var(--gris);white-space:nowrap}
+#menu button:hover{color:var(--tinta)}
+#menu button[aria-pressed=true]{color:var(--tinta);font-weight:700}
+aside a{margin-top:auto;padding-top:20px;font-weight:500}
+main{padding:20px var(--m) 0 0;min-width:0}
+.titulo{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px}
+h2{font:900 clamp(46px,6.4vw,104px)/.9 var(--cartel);text-transform:uppercase;text-wrap:balance}
+#cuantas{color:var(--gris);white-space:nowrap}
+#cols{display:flex;gap:16px;align-items:flex-start}
+#cols>div{flex:1;min-width:0;display:grid;gap:16px}
+.foto{display:block;width:100%;overflow:hidden;background:var(--hueco)}
+.foto img{display:block;width:100%;height:100%;object-fit:cover}
+@media(hover:hover){.foto img{transition:opacity .2s}.foto:hover img{opacity:.85}}
+#final{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:32px 48px;padding:72px 0 88px}
+#entero b{display:block;font:900 clamp(34px,3.6vw,58px)/.95 var(--cartel);text-transform:uppercase}
+#entero:hover b{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.1em}
+#final span{display:block;color:var(--gris);margin-bottom:6px}
+#pasar b{font:900 clamp(46px,6.4vw,104px)/.9 var(--cartel);text-transform:uppercase}
+#pasar:hover b{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:.1em}
+#contacto{display:none}
+@media(max-width:760px){
+#galeria{display:block}
+aside{position:static;height:auto;display:contents}
+#volver,aside a{display:none}
+#menu{position:sticky;top:0;z-index:5;background:var(--papel);flex-direction:row;gap:22px;overflow-x:auto;padding:4px 16px;scrollbar-width:none}
+#menu button{padding:12px 0;flex-shrink:0}
+main{padding:14px 6px 0}
+.titulo{padding:0 10px}
+#cols,#cols>div{gap:6px}
+#final{flex-direction:column;align-items:flex-start;padding:48px 10px 40px}
+#entero{order:-1}
+#contacto{display:block;padding:0 10px 56px;font-weight:500}
+}
+
+img{-webkit-touch-callout:none;-webkit-user-drag:none}
+
+/* Foto abierta */
+#visor{position:fixed;inset:0;background:var(--papel);z-index:20;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+#grande{width:100%;height:100%;object-fit:contain;display:block;padding:clamp(0px,3.4vw,48px);background:center/contain no-repeat content-box content-box;cursor:zoom-in;-webkit-touch-callout:none}
+#visor.lleno #grande{padding:0;cursor:zoom-out}
+#grande.suave{transition:transform .2s}
+#visor button{position:absolute;width:48px;height:48px;display:grid;place-items:center;background:var(--papel);border-radius:50%}
+#visor svg{width:26px;height:26px;stroke:currentColor;stroke-width:1.6;fill:none}
+#cerrar,#completa{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
+#completa{right:calc(max(10px,env(safe-area-inset-right)) + 56px)!important}
+#visor.limpio #pie{display:none}
+#ant{left:8px;top:calc(50% - 24px)}#sig{right:8px;top:calc(50% - 24px)}
+#pie{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));font-size:14px;background:var(--papel);padding:4px 8px}
+@media(hover:none){#ant,#sig{display:none!important}#grande{padding:0}#visor.lleno button,#visor.lleno #pie{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#selecta{display:block;padding:0 0 40px;color:var(--gris)}#selecta:hover{color:var(--tinta)}@media(max-width:760px){#selecta{padding:0 10px 40px}}
+</style>
+</head>
+<body>
+<header class="cartel" id="cartel">
+<img id="f0" alt=""><img id="f1" alt="">
+<div class="alto"><h1>__NOMBRE__<br><span style="font-weight:500">__BIO__</span></h1><a href="https://www.instagram.com/__USUARIO__/">Instagram</a></div>
+<nav id="nombres" aria-label="Trabajos"></nav>
+</header>
+<div id="galeria">
+<aside><button id="volver" aria-label="Volver al inicio">__NOMBRE__</button><nav id="menu" aria-label="Elegir trabajo"></nav><a href="https://www.instagram.com/__USUARIO__/">Instagram</a></aside>
+<main><div class="titulo"><h2 id="titulo"></h2><span id="cuantas"></span></div>
+<div id="cols"></div><div id="fin"></div>
+<div id="final"><button id="pasar"><span>Seguir con</span><b id="proximo"></b></button>
+<button id="entero" hidden><span id="faltan"></span><b>Ver álbum entero</b></button></div>
+<a id="contacto" href="https://www.instagram.com/__USUARIO__/">Instagram</a><a id="selecta" href="https://salvadorangelica-portfolio.pages.dev/selecta/">Hecha con Selecta</a></main>
+</div>
+<div id="visor" role="dialog" aria-modal="true" aria-label="Foto ampliada" hidden>
+<img id="grande" alt="" draggable="false">
+<button id="ant" aria-label="Foto anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button id="sig" aria-label="Foto siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<button id="completa" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+<button id="cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+<div id="pie"></div>
+</div>
+<script>
+// Cada foto: i archivo, t número de trabajo, p ancho dividido alto, g y m anchos en píxeles
+const FOTOS=__FOTOS__,TRABAJOS=__TRABAJOS__,TANDA=12;
+const $=i=>document.getElementById(i),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+// a: solo se ve con "Ver álbum entero"
+const INICIO=__INICIO__;
+let trabajo=INICIO,lista=[],puestas=0,pos=0,altos=[],ancho=innerWidth;
+const nombre=t=>TRABAJOS[t].n;
+const juego=f=>'m/'+f.i+'.webp '+f.m+'w, g/'+f.i+'.webp '+f.g+'w';
+
+/* Galería: columnas sin recortar y fotos por tandas */
+function foto(f,n){
+  const b=document.createElement('button'),i=new Image();
+  b.className='foto';b.dataset.n=n;b.style.aspectRatio=f.p;i.alt=TRABAJOS[f.t].n;i.decoding='async';
+  i.sizes='(max-width:760px) 49vw, '+Math.round(80/altos.length)+'vw';i.srcset=juego(f);i.src='m/'+f.i+'.webp';
+  b.append(i);b.onclick=()=>abrir(n);return b;
+}
+function tanda(){for(let k=0;k<TANDA&&puestas<lista.length;k++,puestas++){
+  const f=lista[puestas],c=altos.indexOf(Math.min(...altos));altos[c]+=1/f.p+.05;$('cols').children[c].append(foto(f,puestas))}}
+function seguir(){while(puestas<lista.length&&$('fin').getBoundingClientRect().top<innerHeight*2+1600)tanda()}
+function armar(){const n=innerWidth<=760?2:innerWidth<1500?3:4;altos=Array(n).fill(0);puestas=0;$('cols').innerHTML='<div></div>'.repeat(n);tanda()}
+function contar(){
+  const n=lista.length,resto=FOTOS.filter(f=>f.t===trabajo).length-n;
+  $('cuantas').textContent=n+(n===1?' foto':' fotos');
+  $('entero').hidden=!resto;$('faltan').textContent=resto===1?'Hay 1 foto más':'Hay '+resto+' fotos más';
+}
+/* Suma el resto del álbum debajo de lo que ya se está viendo, sin mover la página */
+function entero(){
+  const n=lista.length;lista=FOTOS.filter(f=>f.t===trabajo);contar();
+  history.pushState({},'','#'+slug(nombre(trabajo))+'/album');seguir();while(puestas<=n)tanda();
+  document.querySelector('[data-n="'+n+'"]').focus({preventScroll:true});
+}
+function elegir(t,todo){
+  trabajo=t;lista=FOTOS.filter(f=>f.t===t&&(todo||!f.a));
+  $('titulo').textContent=nombre(t);contar();
+  $('proximo').textContent=nombre((t+1)%TRABAJOS.length);
+  $('menu').querySelectorAll('button').forEach(b=>{const si=b.dataset.t===String(t);b.setAttribute('aria-pressed',si);
+    if(si)$('menu').scrollLeft=b.offsetLeft-innerWidth/2+b.offsetWidth/2});
+  armar();
+}
+function ir(t){elegir(t);history.pushState({},'','#'+slug(nombre(t)));$('galeria').scrollIntoView();seguir()}
+function segunDireccion(){
+  const [h,extra]=location.hash.slice(1).split('/'),t=TRABAJOS.findIndex(x=>slug(x.n)===h);
+  elegir(t<0?INICIO:t,extra==='album');if(t>=0)$('galeria').scrollIntoView();else scrollTo(0,0);seguir();
+}
+function boton(t){const b=document.createElement('button');b.dataset.t=t;b.textContent=nombre(t);b.onclick=()=>ir(t);return b}
+
+/* Cartel: la letra crece hasta llenar el alto, entren los trabajos que entren */
+function ajustar(){
+  const c=$('nombres');let a=22,z=Math.max(46,Math.min(230,innerWidth*.058));
+  for(let k=0;k<9;k++){const x=(a+z)/2;c.style.fontSize=x+'px';
+    const b=[...c.children],alto=b[b.length-1].getBoundingClientRect().bottom-b[0].getBoundingClientRect().top;
+    alto<=c.clientHeight&&b.every(q=>q.offsetWidth<=c.clientWidth)?a=x:z=x}
+  c.style.fontSize=a+'px';
+}
+let capa=0,fondoActual=-1,quieto=false;
+// e: cómo se acomodó la portada a mano, [pantalla ancha, celular], cada una con posición en % y zoom
+function encuadrar(n,t){const e=(TRABAJOS[t]||{}).e,[x,y,z]=e?e[innerWidth<innerHeight?1:0]:[50,25,1];
+  n.style.objectPosition=n.style.transformOrigin=x+'% '+y+'%';n.style.transform=z>1?'scale('+z+')':''}
+function fondo(t){
+  if(t===fondoActual)return;fondoActual=t;const n=$('f'+(1-capa));
+  const marcar=()=>[...$('nombres').children].forEach((b,k)=>b.classList.toggle('ahora',k===t));if(quieto)marcar();
+  n.onload=()=>{if(fondoActual!==t)return;marcar();n.classList.add('si');$('f'+capa).classList.remove('si');capa=1-capa};
+  encuadrar(n,t);n.src='g/'+TRABAJOS[t].f+'.webp';
+}
+
+/* Foto abierta */
+const NADA='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+// El iPhone no da pantalla completa a las fotos: ahí un toque solo saca el cartelito y la X queda siempre
+const PUEDE=!/iPhone|iPod/.test(navigator.userAgent)&&!!($('visor').requestFullscreen||$('visor').webkitRequestFullscreen),TACTIL=matchMedia('(hover:none)').matches;
+$('completa').hidden=!PUEDE;
+function ver(n){
+  pos=(n+lista.length)%lista.length;const f=lista[pos],g=$('grande');acomodar(1,0,0);
+  g.style.backgroundImage='url(m/'+f.i+'.webp)';g.src=NADA;g.alt=TRABAJOS[f.t].n;
+  // La liviana queda de fondo hasta que la grande está lista, así Safari no parpadea
+  const i=new Image(),poner=()=>{if(lista[pos]===f&&!$('visor').hidden)g.src=i.src};i.onload=()=>i.decode?i.decode().then(poner,poner):poner();i.src='g/'+f.i+'.webp';
+  $('pie').textContent=TRABAJOS[f.t].n+', '+(pos+1)+' de '+lista.length;
+  for(const k of [1,-1])new Image().src='g/'+lista[(pos+k+lista.length)%lista.length].i+'.webp';
+}
+function abrir(n){$('visor').classList.remove('limpio');$('visor').hidden=false;ver(n);if(!TACTIL)document.documentElement.style.overflow='hidden';history.pushState({v:1},'');$('cerrar').focus()}
+function cerrar(){
+  completa(false);$('visor').hidden=true;reordenar();$('grande').removeAttribute('src');document.documentElement.style.overflow='';
+  while(puestas<=pos)tanda();
+  const b=document.querySelector('[data-n="'+pos+'"]'),q=b.getBoundingClientRect();b.focus({preventScroll:true});
+  if(q.bottom<60||q.top>innerHeight-40)b.scrollIntoView({block:'center'});
+}
+$('cerrar').onclick=()=>history.back();$('ant').onclick=()=>ver(pos-1);$('sig').onclick=()=>ver(pos+1);
+addEventListener('keydown',e=>{if($('visor').hidden)return;
+  if(e.key==='Escape')history.back();if(e.key==='ArrowLeft')ver(pos-1);if(e.key==='ArrowRight')ver(pos+1);
+  if(e.key==='Tab'){const b=['ant','sig','completa','cerrar'].map($).filter(x=>x.offsetParent);e.preventDefault();b[(b.indexOf(document.activeElement)+(e.shiftKey?-1:1)+b.length)%b.length].focus()}});
+/* Pantalla completa: saca la barra del navegador. Donde no se puede (iPhone), al menos saca los botones */
+function completa(si){
+  const v=$('visor'),d=document,pedir=v.requestFullscreen||v.webkitRequestFullscreen;
+  v.classList.toggle('lleno',si);$('completa').setAttribute('aria-pressed',si);
+  if(si&&pedir){const p=pedir.call(v,{navigationUI:'hide'});p&&p.catch(()=>{})}
+  if(!si&&(d.fullscreenElement||d.webkitFullscreenElement)){const p=(d.exitFullscreen||d.webkitExitFullscreen).call(d);p&&p.catch(()=>{})}
+}
+const alternar=()=>!PUEDE?$('visor').classList.toggle('limpio'):completa(!$('visor').classList.contains('lleno'));
+$('completa').onclick=alternar;
+for(const n of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{
+  if(!document.fullscreenElement&&!document.webkitFullscreenElement){$('visor').classList.remove('lleno');$('completa').setAttribute('aria-pressed',false)}});
+
+/* Gestos: un toque, pantalla completa; doble toque o dos dedos, zoom; deslizar, otra foto; hacia abajo, cerrar */
+let zoom=1,mx=0,my=0,toque=0,espera=null,ini=null;const dedos=new Map();
+function acomodar(z,x,y,suave){
+  const W=$('visor').clientWidth,H=$('visor').clientHeight,p=lista[pos].p,w=Math.min(W,H*p),tope=(a,b)=>Math.max(0,(a*z-b)/2);
+  zoom=z;if(z>1){const a=tope(w,W),b=tope(w/p,H);x=Math.max(-a,Math.min(a,x));y=Math.max(-b,Math.min(b,y))}
+  mx=x;my=y;const g=$('grande');g.classList.toggle('suave',!!suave);g.style.transform=z===1&&!x&&!y?'':'translate('+x+'px,'+y+'px) scale('+z+')';
+}
+// Zoom dejando quieto el punto que se toca
+function acercar(z,cx,cy,suave){z=Math.max(1,Math.min(5,z));const k=z/zoom,x=cx-$('visor').clientWidth/2,y=cy-$('visor').clientHeight/2;
+  z===1?acomodar(1,0,0,suave):acomodar(z,x-(x-mx)*k,y-(y-my)*k,suave)}
+const medio=()=>{const [a,b]=[...dedos.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1}};
+const g0=$('grande');
+g0.onpointerdown=e=>{if(e.button)return;g0.setPointerCapture(e.pointerId);dedos.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(dedos.size===1)ini={x:e.clientX,y:e.clientY,mx,my,h:Date.now(),movio:false};else if(ini)ini.movio=ini.dos=true};
+g0.onpointermove=e=>{if(!dedos.has(e.pointerId)||!ini)return;const antes=dedos.size===2?medio():null;
+  dedos.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(antes){const m=medio();mx+=m.x-antes.x;my+=m.y-antes.y;acercar(zoom*m.d/antes.d,m.x,m.y);return}
+  if(dedos.size>1||ini.dos&&zoom===1)return;
+  const dx=e.clientX-ini.x,dy=e.clientY-ini.y;if(Math.hypot(dx,dy)>8)ini.movio=true;
+  if(!ini.movio)return;if(zoom>1){acomodar(zoom,ini.mx+dx,ini.my+dy);return}
+  if(!ini.eje)ini.eje=e.pointerType!=='mouse'&&dy>Math.abs(dx)?'y':'x';
+  ini.eje==='y'?acomodar(1,0,Math.max(0,dy)):acomodar(1,dx,0)};
+function soltar(e){if(!dedos.delete(e.pointerId)||!ini)return;
+  if(dedos.size){const [q]=dedos.values();Object.assign(ini,{x:q.x,y:q.y,mx,my});return}
+  const s=ini,dx=e.clientX-s.x,dy=e.clientY-s.y;ini=null;
+  if(e.type==='pointercancel'){if(zoom===1)acomodar(1,0,0,true);return}
+  if(!s.movio){if(Date.now()-s.h>500)return;
+    if(espera&&Date.now()-toque<300){clearTimeout(espera);espera=null;zoom>1?acomodar(1,0,0,true):acercar(2.5,e.clientX,e.clientY,true)}
+    else{toque=Date.now();espera=setTimeout(()=>{espera=null;if(!$('visor').hidden)alternar()},300)}
+    return}
+  if(zoom>1)return;
+  if(!s.dos&&s.eje==='y'&&dy>90){history.back();return}
+  if(!s.dos&&s.eje!=='y'&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))ver(pos+(dx<0?1:-1));else acomodar(1,0,0,true)}
+g0.onpointerup=g0.onpointercancel=soltar;
+// Safari: que ni el dedo ni el pellizco muevan la página de atrás
+$('visor').addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+for(const n of ['gesturestart','gesturechange'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+
+/* Sobre las fotos no sale el menú de guardar ni se pueden arrastrar */
+addEventListener('contextmenu',e=>{if(!e.target.closest('a')&&document.elementsFromPoint(e.clientX,e.clientY).some(n=>n.tagName==='IMG'))e.preventDefault()});
+addEventListener('dragstart',e=>e.preventDefault());
+
+/* Arranque */
+history.scrollRestoration='manual';
+if(history.state&&history.state.v)history.replaceState({},'');
+$('nombres').append(...TRABAJOS.map((_,t)=>{const b=boton(t);b.onmouseenter=b.onfocus=()=>{quieto=true;fondo(t)};b.onmouseleave=b.onblur=()=>{quieto=false};return b}));
+$('menu').append(...TRABAJOS.map((_,t)=>boton(t)));
+$('volver').onclick=()=>{history.pushState({},'',location.pathname+location.search);scrollTo(0,0)};
+$('entero').onclick=entero;
+$('pasar').onclick=()=>ir((trabajo+1)%TRABAJOS.length);
+fondo(INICIO);if(!calmo)setInterval(()=>{if(!quieto&&scrollY<innerHeight/2&&$('visor').hidden&&!document.hidden)fondo((fondoActual+1)%TRABAJOS.length)},4500);
+addEventListener('popstate',()=>{if(!$('visor').hidden)cerrar();else if(!(history.state&&history.state.v))segunDireccion()});
+addEventListener('scroll',seguir,{passive:true});
+// Con una foto abierta la galería espera: se reacomoda al cerrarla
+function reordenar(){ajustar();encuadrar($('f'+capa),fondoActual);if(!$('visor').hidden){acomodar(zoom,zoom>1?mx:0,zoom>1?my:0);return}
+  if(innerWidth===ancho)return;ancho=innerWidth;
+  const v=[...document.querySelectorAll('.foto')].find(b=>b.getBoundingClientRect().bottom>60),n=v&&scrollY>innerHeight/2?+v.dataset.n:-1;
+  armar();while(puestas<=n)tanda();if(n>=0)document.querySelector('[data-n="'+n+'"]').scrollIntoView();seguir()}
+addEventListener('resize',reordenar);
+ajustar();document.fonts&&document.fonts.ready.then(ajustar);segunDireccion();
+</script>
+</body>
+</html>
