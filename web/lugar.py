@@ -35,7 +35,8 @@ def _imagenes():
     return Path.home() / "Pictures"
 
 
-DATOS, IMAGENES = _datos(), _imagenes()
+# resueltas: Imágenes puede ser un acceso a otra carpeta o disco
+DATOS, IMAGENES = _datos().resolve(), _imagenes().resolve()
 for _d in ("datos/fotos", "sitio", "referencias"):
     (DATOS / _d).mkdir(parents=True, exist_ok=True)
 
