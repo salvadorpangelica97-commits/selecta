@@ -10,9 +10,9 @@ Está pensado para quienes quieren mostrar su trabajo fotográfico y estar prese
 
 ## Qué hace
 
-- **Editor:** sugiere un estilo de color para cada foto, muestra el antes y el después, y exporta o deja los ajustes listos para Lightroom.
 - **Archivos:** recorre tus carpetas y marca qué fotos ya usaste. Lee JPG, PNG, WebP y RAW (ARW, NEF, DNG, CR2, CR3, RAF, ORF, RW2 y otros). Junta las ráfagas y elige la foto más nítida de cada una.
-- **Página:** pestañas, orden, portadas y vista previa. Arma una carpeta que se puede subir gratis a cualquier servicio de páginas.
+- **Revelado:** sugiere un estilo de color para cada foto, muestra el antes y el después, y exporta o deja los ajustes listos para Lightroom.
+- **Web:** pestañas, orden, portadas y vista previa. Arma una carpeta que se puede subir gratis a cualquier servicio de páginas.
 
 En Android y iPhone se arma la misma página desde el teléfono.
 

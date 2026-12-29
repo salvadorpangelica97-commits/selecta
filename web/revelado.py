@@ -126,6 +126,13 @@ def rasgos(p):
                      (L < 15).mean() * 3, q[:, 1].mean() / 12, q[:, 2].mean() / 14, c.mean() / 14, np.percentile(c, 95) / 30])
 
 
+def _cielo(p):
+    """Si arriba hay sobre todo cielo: azul o gris parejo, y más claro que lo de abajo."""
+    q = lab(np.asarray(foto(p, MINI).resize((24, 24), Image.BOX), float) / 255)[:12]
+    azul = (q[..., 2] < -7) & (q[..., 1] < 12) & (q[..., 0] > 18)
+    return bool(azul.mean() > .7)
+
+
 def tema(p, k, f):
     """Para ordenar los inspirados en otros: de qué es la foto."""
     r = p.relative_to(A.IMAGENES).as_posix().lower()
@@ -136,6 +143,10 @@ def tema(p, k, f):
             s.add(n)
     if f[0] < .9:
         s.add("noche")
+    if f[6] < -.4 and "show" not in s:   # más verde que otra cosa: plantas
+        s.add("verde")
+    if not s & {"show", "nieve"} and _cielo(p):
+        s.add("cielo")
     return s
 
 
